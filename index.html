@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+\<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carnet de Suivi Glycémique — Protocole Dr Multon</title>
+  <title>Carnet de Suivi Glycémique & Activité — Protocole Dr Multon</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -36,12 +36,12 @@
       table.clinical-table {
         width: 100% !important;
         border-collapse: collapse !important;
-        font-size: 8.5pt !important;
+        font-size: 8pt !important;
       }
       table.clinical-table th,
       table.clinical-table td {
         border: 1px solid #334155 !important;
-        padding: 4px 5px !important;
+        padding: 3.5px 4px !important;
         text-align: center !important;
       }
       @page {
@@ -81,25 +81,34 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                Suivi Glycémique — Protocole Dr Romain Multon
+                Suivi Glycémique &amp; Pas — Protocole Dr Romain Multon
               </h1>
               <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                Hors ligne / Non connecté
+                Hors-ligne / Local
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Objectif réveil : <strong>0,80 – 1,20 g/L</strong> • Post-prandial (1h30–2h) : <strong>≤ 1,60 g/L</strong>
+              Réveil : <strong>0,80 – 1,20 g/L</strong> • Post-repas (1h30–2h) : <strong>≤ 1,60 g/L</strong> • Activité : <strong>≥ 8 000 pas/j</strong>
             </p>
           </div>
         </div>
 
-        <!-- Actions globales -->
+        <!-- Actions globales & Exports -->
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="window.exportCSV()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5">
+          <button type="button" onclick="window.exportCSV()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
             Exporter CSV
           </button>
+          <button type="button" onclick="window.exportJSON()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+            Sauvegarde JSON
+          </button>
+          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12"/></svg>
+            Importer JSON
+            <input type="file" id="import-json-input" accept=".json,application/json" onchange="window.importJSON(event)" class="hidden" />
+          </label>
           <button type="button" onclick="window.printSheet()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-700 hover:bg-sky-800 text-white shadow-xs transition inline-flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-12 0h12v4H6v-4z"/></svg>
             Imprimer / PDF
@@ -129,7 +138,7 @@
           <div class="flex flex-wrap items-center gap-2 text-xs text-emerald-950">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-600 text-white">
               <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-              Synchronisé en temps réel
+              Synchronisé avec Firestore
             </span>
             <span>Compte actif : <strong id="auth-user-email"></strong></span>
           </div>
@@ -152,8 +161,24 @@
     <!-- BANNIÈRES D'ALERTES CLINIQUES DYNAMIQUES (PROTOCOLE DR MULTON) -->
     <section id="clinical-alerts-container" class="no-print space-y-3" aria-live="polite"></section>
 
-    <!-- CARTES RÉCAPITULATIVES (KPI) -->
-    <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- RAPPEL DU PROTOCOLE THÉRAPEUTIQUE -->
+    <section class="no-print bg-sky-950 text-white rounded-2xl p-4 sm:px-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm space-y-1">
+        <p class="font-extrabold text-sky-200 uppercase tracking-wider text-[11px]">Rappel Protocole Dr Romain Multon</p>
+        <p>
+          <strong>Matin :</strong> Insuline lente (<em>Toujeo</em> ou <em>Lantus</em>, 1 UI = 1 UI) •
+          <strong>Repas :</strong> <em>Metformine 1000 mg</em> matin et soir au milieu du repas •
+          <strong>Marche :</strong> ≥ 8 000 pas / jour
+        </p>
+      </div>
+      <div class="text-[11px] text-sky-200 bg-sky-900/80 border border-sky-800 rounded-xl px-3.5 py-2 shrink-0">
+        <p><strong>+2 UI</strong> après 3 réveils consécutifs &gt; 1,20 g/L</p>
+        <p><strong>-2 UI</strong> immédiatement si réveil &lt; 0,80 g/L ou hypo</p>
+      </div>
+    </section>
+
+    <!-- CARTES RÉCAPITULATIVES (5 KPI DONT ACTIVITÉ PHYSIQUE 8 000 PAS) -->
+    <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <!-- KPI 1 : Dose actuelle recommandée -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
         <div class="flex items-center justify-between">
@@ -195,7 +220,23 @@
             0/3 jour &gt; 1,20 g/L
           </span>
         </div>
-        <p class="text-[11px] text-slate-500 mt-2">+2 UI après 3 réveils consécutifs &gt; 1,20 g/L</p>
+        <p class="text-[11px] text-slate-500 mt-2">+2 UI après 3 réveils &gt; 1,20 g/L</p>
+      </div>
+
+      <!-- KPI 5 : Activité physique — Pas quotidiens (Objectif 8 000 pas) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs sm:col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Pas quotidiens</span>
+          <span id="kpi-steps-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Obj. 8 000</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-latest-steps" class="text-2xl font-extrabold text-slate-900">—</span>
+          <span class="text-xs font-semibold text-slate-500">pas</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2">
+          <div id="kpi-steps-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="kpi-steps-sub" class="text-[11px] text-slate-500 mt-1.5">Moyenne : — • 0 j ≥ 8 000</p>
       </div>
     </section>
 
@@ -207,7 +248,7 @@
           <p class="text-[11px] text-slate-500">Ces informations restent dans votre navigateur et ne sont jamais publiées sur GitHub.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full md:w-auto">
-          <input type="text" id="patient-fullname" placeholder="Nom & Prénom" onchange="window.saveLocalPatientInfo()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          <input type="text" id="patient-fullname" placeholder="Nom &amp; Prénom" onchange="window.saveLocalPatientInfo()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
           <input type="text" id="patient-dob" placeholder="Date de naissance (JJ/MM/AAAA)" onchange="window.saveLocalPatientInfo()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
           <input type="text" id="patient-doctor" value="Dr Romain Multon (Diabétologie)" onchange="window.saveLocalPatientInfo()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
         </div>
@@ -219,11 +260,11 @@
       <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-sky-700"></span>
-          <h2 id="form-title" class="text-base font-bold text-slate-900">Saisie glycémique quotidienne</h2>
+          <h2 id="form-title" class="text-base font-bold text-slate-900">Saisie glycémique &amp; pas quotidiens</h2>
         </div>
         <div class="flex items-center gap-2">
           <span id="existing-day-hint" class="hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">
-            Journée existante chargée (complétez vos repas)
+            Journée existante chargée (complétez vos repas ou vos pas)
           </span>
           <button type="button" id="cancel-edit-btn" onclick="window.resetForm()" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1 rounded-lg transition">
             Nouvelle date
@@ -250,7 +291,7 @@
           <div>
             <label for="f-insulin-dose" class="block text-xs font-bold text-slate-700 mb-1.5">Dose injectée (UI)</label>
             <div class="relative">
-              <input type="number" id="f-insulin-dose" min="0" max="150" step="1" placeholder="20" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+              <input type="number" id="f-insulin-dose" inputmode="numeric" min="0" max="150" step="1" placeholder="20" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">UI</span>
             </div>
           </div>
@@ -323,18 +364,60 @@
           </div>
         </div>
 
-        <!-- Ligne 3 : Signes d'hypoglycémie + Commentaires + Bouton Valider -->
+        <!-- Ligne 3 : Activité physique — Pas du jour (Objectif ≥ 8 000 pas) -->
+        <div class="rounded-xl border border-teal-200 bg-teal-50/50 p-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex-1 space-y-1">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-teal-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <label for="f-steps" class="text-xs font-extrabold uppercase tracking-wide text-teal-900">
+                  Activité physique : Pas du jour (Objectif Dr Multon : ≥ 8 000 pas)
+                </label>
+              </div>
+              <p class="text-[11px] text-teal-800">
+                Relevez le compteur sur Google Fit / Samsung Health le soir, ou ajoutez vos marches par tranches de 1 000 pas.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:w-3/5">
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="relative w-36">
+                  <input type="number" id="f-steps" inputmode="numeric" min="0" max="100000" step="1" placeholder="8500" oninput="window.updateStepsFormPreview()" class="w-full rounded-xl border border-teal-300 bg-white px-3.5 py-2.5 text-sm font-extrabold text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-600" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">pas</span>
+                </div>
+                <button type="button" onclick="window.addQuickSteps(1000)" class="px-3 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition whitespace-nowrap shadow-xs">
+                  +1 000
+                </button>
+              </div>
+
+              <!-- Barre de progression temps réel dans le formulaire -->
+              <div class="flex-1 bg-white rounded-xl border border-teal-200 px-3.5 py-2">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                  <span id="form-steps-status" class="text-slate-600">0 / 8 000 pas (0 %)</span>
+                  <span id="form-steps-remaining" class="text-teal-800">8 000 pas restants</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="form-steps-bar" class="h-full bg-teal-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ligne 4 : Signes d'hypoglycémie + Commentaires + Bouton Valider -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pt-2 border-t border-slate-100">
           <div class="lg:col-span-5">
             <label class="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs font-bold text-rose-950 cursor-pointer hover:bg-rose-100/70 select-none">
               <input type="checkbox" id="f-hypo-signs" class="mt-0.5 w-4 h-4 text-rose-600 rounded focus:ring-rose-600 shrink-0" />
-              <span>Signes d'hypoglycémie (sueurs, tremblements, vertiges, nausées, palpitations)</span>
+              <span>Signes d'hypoglycémie / hypo nocturne (sueurs, tremblements, vertiges, palpitations)</span>
             </label>
           </div>
 
           <div class="lg:col-span-4">
             <label for="f-notes" class="block text-xs font-bold text-slate-700 mb-1">Commentaires / Événements</label>
-            <input type="text" id="f-notes" placeholder="Repas, sport, stress, ressucrage..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            <input type="text" id="f-notes" placeholder="Repas, marche après déjeuner, ressucrage..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600" />
           </div>
 
           <div class="lg:col-span-3">
@@ -347,20 +430,40 @@
       </form>
     </section>
 
-    <!-- GRAPHIQUE D'ÉVOLUTION DE LA GLYCÉMIE AU RÉVEIL -->
-    <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Évolution de la glycémie au réveil (à jeun)</h2>
-          <p class="text-xs text-slate-500">Zone verte : objectif thérapeutique du Dr Multon (0,80 à 1,20 g/L)</p>
+    <!-- GRAPHIQUES D'ÉVOLUTION (GLYCÉMIE AU RÉVEIL + PAS QUOTIDIENS) -->
+    <section class="no-print grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <!-- Graphique 1 : Glycémie au réveil -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Évolution de la glycémie au réveil (à jeun)</h2>
+            <p class="text-xs text-slate-500">Zone verte : objectif thérapeutique (0,80 à 1,20 g/L)</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 text-emerald-800"><span class="w-3 h-3 rounded-xs bg-emerald-100 border border-emerald-400"></span> Cible 0,80–1,20</span>
+            <span class="inline-flex items-center gap-1.5 text-sky-900"><span class="w-3 h-0.5 bg-sky-700"></span> Réveil</span>
+          </div>
         </div>
-        <div class="flex items-center gap-3 text-xs font-semibold">
-          <span class="inline-flex items-center gap-1.5 text-emerald-800"><span class="w-3 h-3 rounded-xs bg-emerald-100 border border-emerald-400"></span> Cible 0,80–1,20 g/L</span>
-          <span class="inline-flex items-center gap-1.5 text-sky-900"><span class="w-3 h-0.5 bg-sky-700"></span> Mesure réveil</span>
+        <div id="wakeup-chart-container" class="w-full overflow-x-auto">
+          <!-- SVG généré dynamiquement -->
         </div>
       </div>
-      <div id="wakeup-chart-container" class="w-full overflow-x-auto">
-        <!-- SVG généré dynamiquement -->
+
+      <!-- Graphique 2 : Activité physique — Pas quotidiens -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Suivi des pas quotidiens</h2>
+            <p class="text-xs text-slate-500">Ligne pointillée verte : objectif minimum de 8 000 pas/jour</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 text-emerald-800"><span class="w-3 h-3 rounded-xs bg-emerald-500"></span> ≥ 8 000 pas</span>
+            <span class="inline-flex items-center gap-1.5 text-amber-800"><span class="w-3 h-3 rounded-xs bg-amber-400"></span> 5 000–7 999</span>
+          </div>
+        </div>
+        <div id="steps-chart-container" class="w-full overflow-x-auto">
+          <!-- SVG généré dynamiquement -->
+        </div>
       </div>
     </section>
 
@@ -370,7 +473,7 @@
       <div class="hidden print-only mb-4 border-b-2 border-slate-800 pb-3">
         <div class="flex justify-between items-start">
           <div>
-            <h2 class="text-base font-bold uppercase">Carnet d'Autosurveillance Glycémique</h2>
+            <h2 class="text-base font-bold uppercase">Carnet d'Autosurveillance Glycémique &amp; Activité Physique</h2>
             <p class="text-xs mt-1">
               Patient : <strong id="print-patient-name">Non renseigné</strong> •
               Né(e) le : <strong id="print-patient-dob">—</strong> •
@@ -378,16 +481,16 @@
             </p>
           </div>
           <div class="text-right text-xs">
-            <p>Objectif réveil (à jeun) : <strong>0,80 – 1,20 g/L</strong></p>
-            <p>Objectif post-prandial (1h30–2h) : <strong>≤ 1,60 g/L</strong></p>
+            <p>Réveil (à jeun) : <strong>0,80 – 1,20 g/L</strong> • Post-repas : <strong>≤ 1,60 g/L</strong></p>
+            <p>Objectif activité physique : <strong>≥ 8 000 pas / jour</strong></p>
           </div>
         </div>
       </div>
 
       <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Historique des relevés glycémiques</h2>
-          <p class="text-xs text-slate-500">Code couleur : <span class="text-rose-700 font-bold">Rouge &lt; 0,80</span> • <span class="text-emerald-700 font-bold">Vert dans la cible</span> • <span class="text-amber-700 font-bold">Orange &gt; seuil</span></p>
+          <h2 class="text-base font-bold text-slate-900">Historique des relevés glycémiques &amp; pas</h2>
+          <p class="text-xs text-slate-500">Glycémie : <span class="text-rose-700 font-bold">Rouge &lt; 0,80</span> • <span class="text-emerald-700 font-bold">Vert dans la cible</span> • <span class="text-amber-700 font-bold">Orange &gt; seuil</span> | Pas : <span class="text-emerald-700 font-bold">Vert ≥ 8 000</span></p>
         </div>
         <span id="records-count-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">0 relevé</span>
       </div>
@@ -404,8 +507,9 @@
               <th class="p-2.5 border-r border-slate-300 text-center whitespace-nowrap">Après Déj<br><span class="font-normal text-[10px]">(≤ 1,60)</span></th>
               <th class="p-2.5 border-r border-slate-300 text-center whitespace-nowrap">Avant Dîner<br><span class="font-normal text-[10px]">(0,80–1,20)</span></th>
               <th class="p-2.5 border-r border-slate-300 text-center whitespace-nowrap">Après Dîner<br><span class="font-normal text-[10px]">(≤ 1,60)</span></th>
+              <th class="p-2.5 border-r border-slate-300 text-center whitespace-nowrap bg-teal-50">Pas / jour<br><span class="font-normal text-[10px]">(Obj. ≥ 8 000)</span></th>
               <th class="p-2.5 border-r border-slate-300 text-left whitespace-nowrap">Metformine</th>
-              <th class="p-2.5 border-r border-slate-300 text-left min-w-[160px]">Commentaires / Hypo</th>
+              <th class="p-2.5 border-r border-slate-300 text-left min-w-[150px]">Commentaires / Hypo</th>
               <th class="no-print p-2.5 text-center whitespace-nowrap">Actions</th>
             </tr>
           </thead>
@@ -418,12 +522,13 @@
 
   </main>
 
-  <!-- SCRIPT PRINCIPAL MODULE FIREBASE V11.0.2 + PROTOCOLE DR MULTON -->
+  <!-- SCRIPT PRINCIPAL MODULE FIREBASE V11.0.2 + PROTOCOLE DR MULTON + SUIVI DES PAS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import {
       initializeFirestore,
+      getFirestore,
       persistentLocalCache,
       collection,
       doc,
@@ -434,7 +539,7 @@
       orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // Configuration exacte du projet Firebase
+    // Configuration exacte du projet Firebase (aucune variable globale n'écrase ces valeurs)
     const firebaseConfig = {
       apiKey: "AIzaSyDKP-FwIUVjQVVs-UtUS3nMC1mABy5pdAE",
       authDomain: "suivi-glycemie-9e024.firebaseapp.com",
@@ -446,13 +551,20 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 
-    // Clés localStorage (cache hors-ligne si non connecté + infos patient locales pour impression)
+    let db;
+    try {
+      db = initializeFirestore(app, { localCache: persistentLocalCache() });
+    } catch (e) {
+      db = getFirestore(app);
+    }
+
+    // Constantes cliniques & clés localStorage
+    const STEPS_TARGET = 8000;
     const LOCAL_RECORDS_KEY = "multon_glycemie_local_records_v1";
     const LOCAL_PATIENT_KEY = "multon_glycemie_patient_header_v1";
 
-    // État global en mémoire (vierge au démarrage, rempli par Firestore ou cache local)
+    // État global en mémoire (vierge au démarrage, aucun relevé pré-rempli)
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let records = []; // Triés par date décroissante (YYYY-MM-DD)
@@ -479,9 +591,9 @@
         document.getElementById("auth-user-email").textContent = user.email || user.uid;
 
         statusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Synchronisé en temps réel`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Synchronisé avec Firestore`;
 
-        // Vérifier s'il existe des relevés saisis hors-ligne à proposer d'envoyer
+        // Vérifier s'il existe des relevés locaux non synchronisés à proposer d'envoyer
         const localDrafts = loadLocalRecords();
         const syncLocalBtn = document.getElementById("sync-local-btn");
         if (localDrafts.length > 0) {
@@ -497,6 +609,8 @@
           q,
           (snapshot) => {
             records = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+            // Conserver une copie miroir locale pour consultation hors-ligne
+            saveLocalRecords(records);
             updateAllViews();
           },
           (error) => {
@@ -508,9 +622,9 @@
         loginForm.classList.remove("hidden");
         connectedBar.classList.add("hidden");
         statusBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200";
-        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Hors ligne / Non connecté`;
+        statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Hors-ligne / Local`;
 
-        // Charger les éventuelles saisies locales temporaires
+        // Charger la sauvegarde miroir locale
         records = loadLocalRecords().sort((a, b) => b.date.localeCompare(a.date));
         updateAllViews();
       }
@@ -530,7 +644,7 @@
       try {
         await signInWithEmailAndPassword(auth, email, password);
         document.getElementById("auth-password").value = "";
-        showToast("Connexion réussie : synchronisation active.", "success");
+        showToast("Connexion réussie : synchronisation Firestore active.", "success");
       } catch (err) {
         errEl.textContent = translateAuthError(err.code);
         errEl.classList.remove("hidden");
@@ -556,11 +670,10 @@
 
       try {
         for (const item of localDrafts) {
-          await setDoc(doc(db, "releves", item.date), item);
+          await setDoc(doc(db, "releves", item.date), item, { merge: true });
         }
-        localStorage.removeItem(LOCAL_RECORDS_KEY);
         document.getElementById("sync-local-btn").classList.add("hidden");
-        showToast(`${localDrafts.length} saisie(s) locale(s) envoyée(s) vers Firestore.`, "success");
+        showToast(`${localDrafts.length} saisie(s) locale(s) synchronisée(s) vers Firestore.`, "success");
       } catch (err) {
         showToast("Échec de l'envoi vers Firestore.", "error");
       }
@@ -585,7 +698,7 @@
 
     /**
      * ============================================================================
-     * STOCKAGE LOCAL TEMPORAIRE & EN-TÊTE PATIENT LOCAL
+     * STOCKAGE MIROIR LOCAL & EN-TÊTE PATIENT LOCAL
      * ============================================================================
      */
     function loadLocalRecords() {
@@ -639,7 +752,7 @@
 
     /**
      * ============================================================================
-     * NORMALISATION DES SAISIES GLYCÉMIQUES (VIRGULE/POINT & mg/dL -> g/L)
+     * NORMALISATION DES SAISIES GLYCÉMIQUES & DES PAS QUOTIDIENS
      * ============================================================================
      */
     function parseGlycemia(raw) {
@@ -653,10 +766,56 @@
       return Math.round(val * 100) / 100;
     }
 
+    function parseSteps(raw) {
+      if (raw === null || raw === undefined || raw === "") return null;
+      const cleaned = String(raw).replace(/\s+/g, "").trim();
+      if (!cleaned) return null;
+      const num = parseInt(cleaned, 10);
+      if (isNaN(num) || num < 0 || num > 200000) return null;
+      return num;
+    }
+
     function formatGL(val) {
       if (val === null || val === undefined || isNaN(val)) return "";
       return Number(val).toFixed(2).replace(".", ",");
     }
+
+    function formatSteps(val) {
+      if (val === null || val === undefined || isNaN(val)) return "—";
+      return Number(val).toLocaleString("fr-FR");
+    }
+
+    window.addQuickSteps = (delta) => {
+      const input = document.getElementById("f-steps");
+      const current = parseSteps(input.value) || 0;
+      input.value = current + delta;
+      window.updateStepsFormPreview();
+    };
+
+    window.updateStepsFormPreview = () => {
+      const steps = parseSteps(document.getElementById("f-steps").value) || 0;
+      const pct = Math.min(100, Math.round((steps / STEPS_TARGET) * 100));
+      const statusEl = document.getElementById("form-steps-status");
+      const remEl = document.getElementById("form-steps-remaining");
+      const barEl = document.getElementById("form-steps-bar");
+
+      statusEl.textContent = `${formatSteps(steps)} / 8 000 pas (${pct} %)`;
+      barEl.style.width = `${pct}%`;
+
+      if (steps >= STEPS_TARGET) {
+        barEl.className = "h-full bg-emerald-600 rounded-full transition-all duration-200";
+        remEl.className = "text-emerald-700 font-extrabold";
+        remEl.textContent = "Objectif atteint !";
+      } else if (steps >= 5000) {
+        barEl.className = "h-full bg-amber-500 rounded-full transition-all duration-200";
+        remEl.className = "text-amber-800";
+        remEl.textContent = `${formatSteps(STEPS_TARGET - steps)} pas restants`;
+      } else {
+        barEl.className = "h-full bg-teal-600 rounded-full transition-all duration-200";
+        remEl.className = "text-slate-600";
+        remEl.textContent = `${formatSteps(STEPS_TARGET - steps)} pas restants`;
+      }
+    };
 
     window.previewField = (inputEl, mode) => {
       const val = parseGlycemia(inputEl.value);
@@ -685,11 +844,10 @@
 
     /**
      * ============================================================================
-     * MOTEUR CLINIQUE (PROTOCOLE DR ROMAIN MULTON — 02/12/2026)
+     * MOTEUR CLINIQUE (PROTOCOLE DR ROMAIN MULTON) & STATISTIQUES DES PAS
      * ============================================================================
      */
     function analyzeMultonProtocol(allRecords) {
-      // Tri chronologique croissant pour analyser les séries consécutives
       const asc = [...allRecords].sort((a, b) => a.date.localeCompare(b.date));
       const latestRecord = asc.length > 0 ? asc[asc.length - 1] : null;
 
@@ -725,7 +883,7 @@
         }
       }
 
-      // Détection d'hypoglycémie immédiate (< 0,80 g/L au réveil ou signes cochés sur le dernier relevé)
+      // Détection d'hypoglycémie immédiate (< 0,80 g/L au réveil ou case hypo cochée)
       const latestWakeup = wakeupDays.length > 0 ? wakeupDays[wakeupDays.length - 1] : null;
       const hasImmediateHypo =
         (latestWakeup && latestWakeup.reveil < 0.80) ||
@@ -737,7 +895,7 @@
       let cycleClass = "bg-slate-100 text-slate-700";
       const alerts = [];
 
-      // 1. Alerte urgente hypoglycémie (< 0,70 g/L sur n'importe quelle mesure du dernier jour)
+      // 1. Alerte urgente hypoglycémie sévère (< 0,70 g/L)
       if (latestRecord) {
         const dayValues = [
           latestRecord.reveil,
@@ -759,10 +917,10 @@
         }
       }
 
-      // 2. Règle Dr Multon : Hypoglycémie (< 0,80 g/L ou signes) -> -2 UI immédiatement
+      // 2. Baisse immédiate -2 UI si réveil < 0,80 g/L ou signes d'hypoglycémie
       if (hasImmediateHypo) {
         recommendedDose = Math.max(1, currentDose - 2);
-        doseSubtitle = `Baisser à ${recommendedDose} UI aujourd'hui (-2 UI)`;
+        doseSubtitle = `Diminuer à ${recommendedDose} UI dès aujourd'hui (-2 UI)`;
         cycleText = "Baisse immédiate -2 UI requise";
         cycleClass = "bg-rose-100 text-rose-900";
 
@@ -770,12 +928,12 @@
           boxClass: "bg-rose-50 border-rose-300 text-rose-950",
           badgeClass: "bg-rose-600 text-white",
           badge: "ALERTE HYPOGLYCÉMIE",
-          message: `ALERTE HYPOGLYCÉMIE (< 0,80 g/L) : Baisser l'insuline de -2 UI immédiatement aujourd'hui (passer de ${currentDose} UI à ${recommendedDose} UI) + ressucrage (15 g de sucre).`
+          message: `ALERTE HYPOGLYCÉMIE (< 0,80 g/L ou signes) : Diminuer de -2 UI dès aujourd'hui sans attendre 3 jours (passer de ${currentDose} UI à ${recommendedDose} UI) + ressucrage (15 g de sucre).`
         });
       } else if (highStreak.length >= 3 && !alreadyIncreasedOn3rdDay) {
-        // 3. Règle des 3 jours consécutifs > 1,20 g/L -> +2 UI aujourd'hui
+        // 3. Hausse +2 UI dès ce matin après 3 réveils consécutifs > 1,20 g/L
         recommendedDose = currentDose + 2;
-        doseSubtitle = `Passer à ${recommendedDose} UI aujourd'hui (+2 UI)`;
+        doseSubtitle = `Passer à ${recommendedDose} UI dès ce matin (+2 UI)`;
         cycleText = `Jour ${highStreak.length}/3 > 1,20 g/L — +2 UI`;
         cycleClass = "bg-amber-100 text-amber-950";
 
@@ -787,20 +945,20 @@
         alerts.push({
           boxClass: "bg-amber-50 border-amber-300 text-amber-950",
           badgeClass: "bg-amber-600 text-white",
-          badge: "ACTION REQUISE (+2 UI)",
-          message: `3 jours consécutifs > 1,20 g/L (${details}) — ACTION REQUISE : Augmenter l'insuline de +2 UI aujourd'hui (passer de ${currentDose} UI à ${recommendedDose} UI).`
+          badge: `JOUR ${highStreak.length}/3 — +2 UI`,
+          message: `3 jours consécutifs > 1,20 g/L (${details}) : Augmenter de +2 UI dès ce matin (passer de ${currentDose} UI à ${recommendedDose} UI).`
         });
       } else if (highStreak.length === 1 || highStreak.length === 2) {
         recommendedDose = currentDose;
-        doseSubtitle = "Maintenir la dose actuelle (observation)";
-        cycleText = `Jour ${highStreak.length}/3 > 1,20 g/L — Maintenir la dose`;
+        doseSubtitle = "Maintenir la dose actuelle";
+        cycleText = `Jour ${highStreak.length}/3 > 1,20 g/L — Maintenir`;
         cycleClass = "bg-amber-100 text-amber-900";
 
         alerts.push({
           boxClass: "bg-amber-50/80 border-amber-200 text-amber-950",
           badgeClass: "bg-amber-500 text-white",
-          badge: `OBSERVATION JOUR ${highStreak.length}/3`,
-          message: `Jour ${highStreak.length}/3 > 1,20 g/L — Maintenir la dose actuelle (${currentDose} UI) en observation.`
+          badge: `JOUR ${highStreak.length}/3 > 1,20 g/L`,
+          message: `Jour ${highStreak.length}/3 > 1,20 g/L — Maintenir la dose actuelle (${currentDose} UI).`
         });
       }
 
@@ -810,6 +968,14 @@
         : null;
       const inTargetCount = wakeupDays.filter((r) => r.reveil >= 0.80 && r.reveil <= 1.20).length;
       const targetPct = wakeupDays.length ? Math.round((inTargetCount / wakeupDays.length) * 100) : null;
+
+      // Statistiques activité physique (Pas quotidiens)
+      const stepDays = asc.filter((r) => typeof r.steps === "number" && !isNaN(r.steps) && r.steps >= 0);
+      const latestStepRec = stepDays.length > 0 ? stepDays[stepDays.length - 1] : null;
+      const avgSteps = stepDays.length
+        ? Math.round(stepDays.reduce((acc, r) => acc + r.steps, 0) / stepDays.length)
+        : null;
+      const daysGoalReached = stepDays.filter((r) => r.steps >= STEPS_TARGET).length;
 
       return {
         asc,
@@ -823,13 +989,17 @@
         wakeupDays,
         avgWakeup,
         targetPct,
-        inTargetCount
+        inTargetCount,
+        stepDays,
+        latestStepRec,
+        avgSteps,
+        daysGoalReached
       };
     }
 
     /**
      * ============================================================================
-     * MISE À JOUR DE TOUTE L'INTERFACE (ALERTES, KPI, GRAPHIQUE SVG, TABLEAU)
+     * MISE À JOUR DE TOUTE L'INTERFACE (ALERTES, KPI, GRAPHIQUES SVG, TABLEAU)
      * ============================================================================
      */
     function updateAllViews() {
@@ -850,7 +1020,7 @@
         )
         .join("");
 
-      // 2. Cartes KPI
+      // 2. Cartes KPI Glycémie
       document.getElementById("kpi-insulin-brand").textContent = analysis.currentBrand;
       document.getElementById("kpi-recommended-dose").textContent = `${analysis.recommendedDose} UI`;
       document.getElementById("kpi-dose-subtitle").textContent = analysis.doseSubtitle;
@@ -871,7 +1041,40 @@
       cycleBadge.textContent = analysis.cycleText;
       cycleBadge.className = `inline-block text-xs font-bold px-3 py-1.5 rounded-xl ${analysis.cycleClass}`;
 
-      // Pré-remplir la dose et la marque dans le formulaire si pas en cours d'édition d'une date existante
+      // 3. Carte KPI Pas quotidiens (Objectif 8 000 pas)
+      const latestStepsVal = analysis.latestStepRec ? analysis.latestStepRec.steps : null;
+      const stepsBadge = document.getElementById("kpi-steps-badge");
+      const stepsBar = document.getElementById("kpi-steps-bar");
+      const stepsSub = document.getElementById("kpi-steps-sub");
+
+      if (latestStepsVal !== null) {
+        document.getElementById("kpi-latest-steps").textContent = formatSteps(latestStepsVal);
+        const pct = Math.min(100, Math.round((latestStepsVal / STEPS_TARGET) * 100));
+        stepsBar.style.width = `${pct}%`;
+
+        if (latestStepsVal >= STEPS_TARGET) {
+          stepsBadge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
+          stepsBadge.textContent = "Objectif 8 000 pas atteint";
+          stepsBar.className = "h-full bg-emerald-600 rounded-full transition-all duration-300";
+        } else {
+          const restant = STEPS_TARGET - latestStepsVal;
+          stepsBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900";
+          stepsBadge.textContent = `${pct} % (-${formatSteps(restant)})`;
+          stepsBar.className = "h-full bg-amber-500 rounded-full transition-all duration-300";
+        }
+      } else {
+        document.getElementById("kpi-latest-steps").textContent = "—";
+        stepsBadge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600";
+        stepsBadge.textContent = "Obj. 8 000";
+        stepsBar.style.width = "0%";
+      }
+
+      stepsSub.textContent =
+        analysis.avgSteps !== null
+          ? `Moy. ${formatSteps(analysis.avgSteps)} • ${analysis.daysGoalReached}/${analysis.stepDays.length} j ≥ 8 000`
+          : "Moyenne : — • 0 j ≥ 8 000";
+
+      // Pré-remplir la dose et la marque dans le formulaire si nouvelle date
       const currentDateVal = document.getElementById("f-date").value;
       const existingForDate = records.find((r) => r.date === currentDateVal);
       if (!existingForDate) {
@@ -879,10 +1082,11 @@
         document.getElementById("f-insulin-type").value = analysis.currentBrand;
       }
 
-      // 3. Graphique SVG d'évolution au réveil
+      // 4. Graphiques SVG
       renderWakeupChart(analysis.wakeupDays);
+      renderStepsChart(analysis.stepDays);
 
-      // 4. Tableau complet
+      // 5. Tableau complet
       renderRecordsTable(records);
     }
 
@@ -893,20 +1097,19 @@
       const container = document.getElementById("wakeup-chart-container");
       if (!wakeupDays || wakeupDays.length === 0) {
         container.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-300 py-8 px-4 text-center text-xs text-slate-500">
+          <div class="rounded-xl border border-dashed border-slate-300 py-10 px-4 text-center text-xs text-slate-500">
             Le graphique d'évolution s'affichera automatiquement dès votre première glycémie au réveil enregistrée.
           </div>
         `;
         return;
       }
 
-      // Afficher les 21 derniers réveils maximum pour une lisibilité optimale
-      const points = wakeupDays.slice(-21);
-      const width = Math.max(640, points.length * 56);
+      const points = wakeupDays.slice(-14);
+      const width = Math.max(520, points.length * 52);
       const height = 220;
-      const padLeft = 46;
-      const padRight = 24;
-      const padTop = 20;
+      const padLeft = 44;
+      const padRight = 22;
+      const padTop = 22;
       const padBottom = 34;
       const plotW = width - padLeft - padRight;
       const plotH = height - padTop - padBottom;
@@ -925,7 +1128,6 @@
       const yBottomTarget = yToPx(0.80);
       const targetHeight = Math.max(2, yBottomTarget - yTopTarget);
 
-      // Graduations horizontales
       const ticks = [0.60, 0.80, 1.00, 1.20, 1.40, 1.60, 2.00].filter((t) => t >= minY && t <= maxY);
       const gridLines = ticks
         .map((t) => {
@@ -948,9 +1150,9 @@
 
       const circlesAndLabels = coords
         .map((c) => {
-          let fill = "#059669"; // Vert cible
-          if (c.val < 0.80) fill = "#e11d48"; // Rouge hypo
-          else if (c.val > 1.20) fill = "#d97706"; // Ambre > 1,20
+          let fill = "#059669";
+          if (c.val < 0.80) fill = "#e11d48";
+          else if (c.val > 1.20) fill = "#d97706";
 
           return `
             <circle cx="${c.x}" cy="${c.y}" r="5" fill="${fill}" stroke="#ffffff" stroke-width="2" />
@@ -961,24 +1163,98 @@
         .join("");
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[600px]" role="img" aria-label="Graphique de glycémie au réveil">
-          <!-- Zone cible verte 0,80 à 1,20 g/L -->
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[480px]" role="img" aria-label="Graphique de glycémie au réveil">
           <rect x="${padLeft}" y="${yTopTarget}" width="${plotW}" height="${targetHeight}" fill="#d1fae5" opacity="0.65" />
           <line x1="${padLeft}" y1="${yTopTarget}" x2="${width - padRight}" y2="${yTopTarget}" stroke="#10b981" stroke-width="1.2" />
           <line x1="${padLeft}" y1="${yBottomTarget}" x2="${width - padRight}" y2="${yBottomTarget}" stroke="#10b981" stroke-width="1.2" />
-
           ${gridLines}
-
-          <!-- Courbe reliant les points -->
           ${coords.length > 1 ? `<polyline fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}" />` : ""}
-
           ${circlesAndLabels}
         </svg>
       `;
     }
 
     /**
-     * Rendu du tableau complet coloré par seuils cliniques
+     * Graphique en barres SVG responsive des pas quotidiens avec ligne d'objectif à 8 000 pas
+     */
+    function renderStepsChart(stepDays) {
+      const container = document.getElementById("steps-chart-container");
+      if (!stepDays || stepDays.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-300 py-10 px-4 text-center text-xs text-slate-500">
+            Le graphique des pas quotidiens s'affichera dès votre première journée renseignée (objectif : 8 000 pas).
+          </div>
+        `;
+        return;
+      }
+
+      const points = stepDays.slice(-14);
+      const width = Math.max(520, points.length * 52);
+      const height = 220;
+      const padLeft = 48;
+      const padRight = 22;
+      const padTop = 24;
+      const padBottom = 34;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const maxSteps = Math.max(10000, ...points.map((p) => p.steps + 1000));
+      const yToPx = (v) => padTop + ((maxSteps - v) / maxSteps) * plotH;
+      const yGoal = yToPx(STEPS_TARGET);
+
+      const gridValues = [0, 4000, 8000, 12000].filter((g) => g <= maxSteps);
+      const gridLines = gridValues
+        .map((g) => {
+          const y = yToPx(g);
+          const isGoal = g === STEPS_TARGET;
+          return `
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
+              stroke="${isGoal ? "#059669" : "#e2e8f0"}"
+              stroke-dasharray="${isGoal ? "5,4" : "3,3"}"
+              stroke-width="${isGoal ? "1.6" : "1"}" />
+            <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="10"
+              fill="${isGoal ? "#047857" : "#64748b"}" font-weight="${isGoal ? "800" : "600"}">
+              ${g === 0 ? "0" : g / 1000 + "k"}
+            </text>
+          `;
+        })
+        .join("");
+
+      const slotW = plotW / points.length;
+      const barW = Math.min(34, Math.max(16, slotW * 0.58));
+
+      const bars = points
+        .map((p, i) => {
+          const centerX = padLeft + slotW * i + slotW / 2;
+          const x = centerX - barW / 2;
+          const y = yToPx(p.steps);
+          const barH = Math.max(2, padTop + plotH - y);
+
+          let fill = "#94a3b8"; // < 5 000
+          if (p.steps >= STEPS_TARGET) fill = "#10b981"; // >= 8 000
+          else if (p.steps >= 5000) fill = "#f59e0b"; // 5 000 - 7 999
+
+          const shortVal = p.steps >= 1000 ? `${(p.steps / 1000).toFixed(1).replace(".", ",")}k` : p.steps;
+
+          return `
+            <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="5" fill="${fill}" />
+            <text x="${centerX}" y="${y - 6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${shortVal}</text>
+            <text x="${centerX}" y="${height - 10}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${formatDateShortFR(p.date)}</text>
+          `;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[480px]" role="img" aria-label="Graphique des pas quotidiens">
+          ${gridLines}
+          ${bars}
+          <line x1="${padLeft}" y1="${yGoal}" x2="${width - padRight}" y2="${yGoal}" stroke="#059669" stroke-dasharray="5,4" stroke-width="1.6" />
+        </svg>
+      `;
+    }
+
+    /**
+     * Rendu du tableau complet coloré par seuils cliniques (avec colonne Pas / jour)
      */
     function renderRecordsTable(allRecords) {
       const tbody = document.getElementById("records-table-body");
@@ -990,8 +1266,8 @@
       if (desc.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="p-8 text-center text-slate-500">
-              Aucun relevé enregistré pour l'instant. Saisissez votre première mesure dans le formulaire ci-dessus.
+            <td colspan="12" class="p-8 text-center text-slate-500">
+              Aucun relevé enregistré pour l'instant. Saisissez votre première mesure ou vos pas dans le formulaire ci-dessus.
             </td>
           </tr>
         `;
@@ -1008,6 +1284,31 @@
         else if (st === "HIGH") cls = "bg-amber-100 text-amber-950 font-bold";
 
         return `<td class="p-2.5 border-r border-slate-200 text-center whitespace-nowrap ${cls}">${formatGL(val)} g/L</td>`;
+      };
+
+      const renderStepsCell = (steps) => {
+        if (steps === null || steps === undefined || isNaN(steps)) {
+          return `<td class="p-2.5 border-r border-slate-200 text-center text-slate-300">—</td>`;
+        }
+        const pct = Math.min(100, Math.round((steps / STEPS_TARGET) * 100));
+        let badgeCls = "bg-slate-100 text-slate-700";
+        let barCls = "bg-slate-400";
+        if (steps >= STEPS_TARGET) {
+          badgeCls = "bg-emerald-100 text-emerald-950 font-extrabold";
+          barCls = "bg-emerald-600";
+        } else if (steps >= 5000) {
+          badgeCls = "bg-amber-100 text-amber-950 font-bold";
+          barCls = "bg-amber-500";
+        }
+
+        return `
+          <td class="p-2 border-r border-slate-200 text-center whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] ${badgeCls}">${formatSteps(steps)}</span>
+            <div class="no-print w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden mx-auto mt-1">
+              <div class="h-full ${barCls} rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </td>
+        `;
       };
 
       tbody.innerHTML = desc
@@ -1031,6 +1332,7 @@
               ${renderCell(r.postDej, "post")}
               ${renderCell(r.avantDiner, "premeal")}
               ${renderCell(r.postDiner, "post")}
+              ${renderStepsCell(r.steps)}
               <td class="p-2.5 border-r border-slate-200 text-[11px] font-medium text-slate-700 whitespace-nowrap">${escapeHTML(r.metformine || "—")}</td>
               <td class="p-2.5 border-r border-slate-200 text-xs text-slate-700">${notesParts.join(" ") || "—"}</td>
               <td class="no-print p-2 text-center whitespace-nowrap">
@@ -1062,7 +1364,7 @@
         clearGlycemiaInputs();
         document.getElementById("existing-day-hint").classList.add("hidden");
         document.getElementById("cancel-edit-btn").classList.add("hidden");
-        document.getElementById("form-title").textContent = "Saisie glycémique quotidienne";
+        document.getElementById("form-title").textContent = "Saisie glycémique & pas quotidiens";
         document.getElementById("submit-btn").innerHTML = `
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           Enregistrer la journée
@@ -1082,12 +1384,13 @@
       document.getElementById("f-insulin-type").value = rec.insulinType || "Toujeo";
       document.getElementById("f-insulin-dose").value = rec.insulinDose ?? "";
       document.getElementById("f-metformine").value = rec.metformine || "1000 mg matin + 1000 mg soir";
-      document.getElementById("f-reveil").value = rec.reveil !== null ? formatGL(rec.reveil) : "";
-      document.getElementById("f-post-pdj").value = rec.postPdj !== null ? formatGL(rec.postPdj) : "";
-      document.getElementById("f-avant-dej").value = rec.avantDej !== null ? formatGL(rec.avantDej) : "";
-      document.getElementById("f-post-dej").value = rec.postDej !== null ? formatGL(rec.postDej) : "";
-      document.getElementById("f-avant-diner").value = rec.avantDiner !== null ? formatGL(rec.avantDiner) : "";
-      document.getElementById("f-post-diner").value = rec.postDiner !== null ? formatGL(rec.postDiner) : "";
+      document.getElementById("f-reveil").value = rec.reveil !== null && rec.reveil !== undefined ? formatGL(rec.reveil) : "";
+      document.getElementById("f-post-pdj").value = rec.postPdj !== null && rec.postPdj !== undefined ? formatGL(rec.postPdj) : "";
+      document.getElementById("f-avant-dej").value = rec.avantDej !== null && rec.avantDej !== undefined ? formatGL(rec.avantDej) : "";
+      document.getElementById("f-post-dej").value = rec.postDej !== null && rec.postDej !== undefined ? formatGL(rec.postDej) : "";
+      document.getElementById("f-avant-diner").value = rec.avantDiner !== null && rec.avantDiner !== undefined ? formatGL(rec.avantDiner) : "";
+      document.getElementById("f-post-diner").value = rec.postDiner !== null && rec.postDiner !== undefined ? formatGL(rec.postDiner) : "";
+      document.getElementById("f-steps").value = rec.steps !== null && rec.steps !== undefined ? rec.steps : "";
       document.getElementById("f-hypo-signs").checked = Boolean(rec.hypoSigns);
       document.getElementById("f-notes").value = rec.notes || "";
 
@@ -1097,6 +1400,7 @@
       window.previewField(document.getElementById("f-post-dej"), "post");
       window.previewField(document.getElementById("f-avant-diner"), "premeal");
       window.previewField(document.getElementById("f-post-diner"), "post");
+      window.updateStepsFormPreview();
 
       document.getElementById("form-title").textContent = `Compléter / Modifier le ${formatDateFR(rec.date)}`;
       document.getElementById("submit-btn").textContent = "Mettre à jour la journée";
@@ -1109,12 +1413,13 @@
     }
 
     function clearGlycemiaInputs() {
-      ["f-reveil", "f-post-pdj", "f-avant-dej", "f-post-dej", "f-avant-diner", "f-post-diner", "f-notes"].forEach((id) => {
+      ["f-reveil", "f-post-pdj", "f-avant-dej", "f-post-dej", "f-avant-diner", "f-post-diner", "f-steps", "f-notes"].forEach((id) => {
         const el = document.getElementById(id);
         el.value = "";
         el.classList.remove("border-rose-500", "bg-rose-50", "border-emerald-500", "bg-emerald-50/40", "border-amber-500", "bg-amber-50/40");
       });
       document.getElementById("f-hypo-signs").checked = false;
+      window.updateStepsFormPreview();
     }
 
     window.resetForm = () => {
@@ -1133,6 +1438,7 @@
 
       const doseRaw = document.getElementById("f-insulin-dose").value;
       const insulinDose = doseRaw !== "" && !isNaN(parseInt(doseRaw, 10)) ? parseInt(doseRaw, 10) : null;
+      const steps = parseSteps(document.getElementById("f-steps").value);
 
       const payload = {
         date,
@@ -1145,6 +1451,7 @@
         postDej: parseGlycemia(document.getElementById("f-post-dej").value),
         avantDiner: parseGlycemia(document.getElementById("f-avant-diner").value),
         postDiner: parseGlycemia(document.getElementById("f-post-diner").value),
+        steps,
         hypoSigns: document.getElementById("f-hypo-signs").checked,
         notes: document.getElementById("f-notes").value.trim(),
         updatedAt: new Date().toISOString()
@@ -1155,11 +1462,12 @@
           (v) => v !== null
         ) ||
         payload.insulinDose !== null ||
+        payload.steps !== null ||
         payload.hypoSigns ||
         payload.notes !== "";
 
       if (!hasData) {
-        showToast("Saisissez au moins une mesure ou une dose avant d'enregistrer.", "error");
+        showToast("Saisissez au moins une glycémie, une dose ou vos pas avant d'enregistrer.", "error");
         return;
       }
 
@@ -1168,19 +1476,19 @@
 
       try {
         if (currentUser) {
-          // Écriture directe dans Cloud Firestore (collection "releves", doc ID = YYYY-MM-DD)
-          await setDoc(doc(db, "releves", date), payload);
-          showToast(`Relevé du ${formatDateFR(date)} synchronisé dans le cloud.`, "success");
+          // Écriture dans Cloud Firestore avec { merge: true }
+          await setDoc(doc(db, "releves", date), payload, { merge: true });
+          showToast(`Relevé du ${formatDateFR(date)} synchronisé avec Firestore.`, "success");
         } else {
-          // Sauvegarde locale temporaire si l'utilisateur n'est pas encore connecté
+          // Sauvegarde miroir dans localStorage si non connecté
           const localList = loadLocalRecords();
           const idx = localList.findIndex((item) => item.date === date);
-          if (idx !== -1) localList[idx] = payload;
+          if (idx !== -1) localList[idx] = { ...localList[idx], ...payload };
           else localList.push(payload);
           saveLocalRecords(localList);
           records = localList.sort((a, b) => b.date.localeCompare(a.date));
           updateAllViews();
-          showToast(`Enregistré en local (connectez-vous pour synchroniser).`, "info");
+          showToast("Enregistré en local (connectez-vous pour synchroniser).", "info");
         }
       } catch (err) {
         console.error("Erreur sauvegarde:", err);
@@ -1215,7 +1523,7 @@
 
     /**
      * ============================================================================
-     * EXPORT CSV & IMPRESSION PDF MÉDECIN
+     * EXPORTS CSV, JSON (SAUVEGARDE / IMPORT) & IMPRESSION PDF MÉDECIN
      * ============================================================================
      */
     window.printSheet = () => {
@@ -1241,6 +1549,8 @@
         "Apres_Dejeuner_gL",
         "Avant_Diner_gL",
         "Apres_Diner_gL",
+        "Pas_Quotidiens",
+        "Objectif_8000_Pas",
         "Signes_Hypoglycemie",
         "Commentaires"
       ];
@@ -1257,6 +1567,8 @@
           formatGL(r.postDej),
           formatGL(r.avantDiner),
           formatGL(r.postDiner),
+          r.steps ?? "",
+          typeof r.steps === "number" ? (r.steps >= STEPS_TARGET ? "Atteint" : "Non atteint") : "",
           r.hypoSigns ? "Oui" : "Non",
           `"${(r.notes || "").replace(/"/g, '""')}"`
         ].join(";")
@@ -1267,12 +1579,95 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `suivi_glycemique_multon_${getTodayISO()}.csv`;
+      a.download = `suivi_glycemique_pas_multon_${getTodayISO()}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast("Fichier CSV téléchargé.", "success");
+    };
+
+    window.exportJSON = () => {
+      if (records.length === 0) {
+        showToast("Aucun relevé à sauvegarder.", "info");
+        return;
+      }
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        protocol: "Dr Romain Multon",
+        records: [...records].sort((a, b) => a.date.localeCompare(b.date))
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sauvegarde_suivi_glycemie_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Sauvegarde JSON téléchargée.", "success");
+    };
+
+    window.importJSON = (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.records;
+          if (!Array.isArray(importedList) || importedList.length === 0) {
+            showToast("Le fichier JSON ne contient aucun relevé valide.", "error");
+            return;
+          }
+
+          let count = 0;
+          const localMap = new Map(loadLocalRecords().map((r) => [r.date, r]));
+
+          for (const item of importedList) {
+            if (!item || !item.date || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) continue;
+            const cleanItem = {
+              date: item.date,
+              insulinType: item.insulinType || "Toujeo",
+              insulinDose: typeof item.insulinDose === "number" ? item.insulinDose : null,
+              metformine: item.metformine || "1000 mg matin + 1000 mg soir",
+              reveil: typeof item.reveil === "number" ? item.reveil : null,
+              postPdj: typeof item.postPdj === "number" ? item.postPdj : null,
+              avantDej: typeof item.avantDej === "number" ? item.avantDej : null,
+              postDej: typeof item.postDej === "number" ? item.postDej : null,
+              avantDiner: typeof item.avantDiner === "number" ? item.avantDiner : null,
+              postDiner: typeof item.postDiner === "number" ? item.postDiner : null,
+              steps: typeof item.steps === "number" ? item.steps : null,
+              hypoSigns: Boolean(item.hypoSigns),
+              notes: item.notes || "",
+              updatedAt: new Date().toISOString()
+            };
+
+            if (currentUser) {
+              await setDoc(doc(db, "releves", cleanItem.date), cleanItem, { merge: true });
+            } else {
+              localMap.set(cleanItem.date, cleanItem);
+            }
+            count++;
+          }
+
+          if (!currentUser) {
+            const merged = Array.from(localMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+            saveLocalRecords(merged);
+            records = merged;
+            updateAllViews();
+          }
+
+          showToast(`${count} journée(s) importée(s) avec succès.`, "success");
+        } catch (err) {
+          console.error("Erreur import JSON:", err);
+          showToast("Fichier JSON invalide ou corrompu.", "error");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
     };
 
     /**
@@ -1352,7 +1747,9 @@
     // Initialisation au chargement de la page
     window.addEventListener("DOMContentLoaded", () => {
       loadLocalPatientInfo();
-      document.getElementById("f-date").value = getTodayISO();
+      const today = getTodayISO();
+      document.getElementById("f-date").value = today;
+      window.updateStepsFormPreview();
       updateAllViews();
     });
   </script>
